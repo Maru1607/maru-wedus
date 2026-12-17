@@ -269,31 +269,43 @@ fileInput.addEventListener("change", async function() {
     fileInput.value = "";
 });
 
+
 // ==================================
 // ADD CANVA LINK
 // ==================================
 
 canvaButton.addEventListener("click", async function() {
-    const link = prompt("Paste your Canva presentation link:");
+    let link = prompt("Paste your Canva presentation link:");
 
     if (!link) return;
+
+    link = link.trim();
+
+    // Add HTTPS automatically if missing
+    if (!/^https?:\/\//i.test(link)) {
+        link = "https://" + link;
+    }
 
     let url;
 
     try {
-        url = new URL(link.trim());
+        url = new URL(link);
     } catch {
-        alert("Invalid link. Please try again.");
+        alert("Invalid link. Please check your Canva link.");
         return;
     }
 
+    // Accept official Canva domains
     const isCanva =
-        url.protocol === "https:" &&
-        (url.hostname === "canva.com" ||
-         url.hostname.endsWith(".canva.com"));
+    url.protocol === "https:" &&
+    (
+        url.hostname === "canva.com" ||
+        url.hostname.endsWith(".canva.com") ||
+        url.hostname === "canva.link"
+    );
 
     if (!isCanva) {
-        alert("Please enter a valid Canva link.");
+        alert("This is not an official Canva link.");
         return;
     }
 
@@ -315,9 +327,10 @@ canvaButton.addEventListener("click", async function() {
         return;
     }
 
-    alert("Canva link saved!");
+    alert("Canva link saved successfully!");
     await loadCollection();
 });
+
 
 // ==================================
 // LOAD COLLECTION
